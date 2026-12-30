@@ -4,12 +4,12 @@
 
 Implementar o MVP do **Personal Health OS**, um sistema pessoal *local-first* para ingestão, padronização e análise de dados biométricos (Health Connect, smartwatch Haylou e balança Chrome Technology) cruzados com Google Calendar e Google Tasks, oferecendo:
 
-1. **Ingestão automatizada e tolerante a falhas** (pasta monitorada `data/inbox/` + upload manual via Streamlit) com detecção automática de fonte e registro de logs estruturados.
-2. **Armazenamento relacional idempotente** via SQLAlchemy 2.x + Alembic (SQLite por padrão para execução local imediata, pronto para PostgreSQL via Docker Compose).
+1. **Ingestão automatizada e tolerante a falhas** (pastas `INBOX_DIR` e `PROCESSED_DIR` configuráveis via `.env` com `pathlib.Path`, compatíveis com Google Drive / Health Sync no Windows 10 + upload manual via Streamlit) com detecção automática de fonte e registro de logs estruturados.
+2. **Armazenamento relacional idempotente** via SQLAlchemy 2.0 + Alembic (**SQLite** como padrão local sem Docker, pronto para migração transparente ao PostgreSQL).
 3. **Pipeline ETL 100% determinístico** em Python (`pandas` + Pydantic v2) para remoção/flagging de outliers (> 2,5% em < 24h), médias móveis de 7 dias, aderência semanal de treinos, janelas livres da agenda e taxa de conclusão de tarefas.
 4. **Camada de IA isolada** usando o SDK oficial `google-genai` (Interactions API + JSON Schema derivado de Pydantic v2), recebendo **exclusivamente** o snapshot determinístico validado e com `store=False` para privacidade.
-5. **Dashboard interativo em Streamlit** com 4 visões (Resumo do Dia, Evolução Corporal e Atividade, Agenda & Produtividade, Upload & Logs + notas diárias) e modo de dados *seed* para desenvolvimento.
-6. **Relatório diário automatizado** (`python -m src.reporting.daily_job --dry-run` e scheduler APScheduler às `07:00 America/Sao_Paulo`) com despacho configurável para E-mail (SMTP) e Telegram Bot.
+5. **Dashboard interativo em Streamlit** com 4 visões (Resumo do Dia, Evolução Corporal e Atividade, Agenda & Produtividade, Upload & Logs + notas diárias).
+6. **Relatório diário automatizado** (`python -m src.reporting.daily_job --dry-run`, tarefa nativa do Windows 10 às `07:00 America/Sao_Paulo` e `APScheduler` opcional) com despacho principal por **E-mail (SMTP)**.
 
 ---
 
@@ -18,7 +18,7 @@ Implementar o MVP do **Personal Health OS**, um sistema pessoal *local-first* pa
 ```mermaid
 flowchart TD
     subgraph Fontes["Fontes de Dados"]
-        F1["CSV/JSON em data/inbox ou Upload"]
+        F1["CSV/JSON em INBOX_DIR (.env / Google Drive) ou Upload"]
         F2["Google Calendar API (OAuth2)"]
         F3["Google Tasks API (OAuth2)"]
         F4["Notas Diárias (Streamlit)"]
@@ -45,8 +45,8 @@ flowchart TD
 
     subgraph Entrega["5. Apresentação & Automação"]
         UI["Dashboard Streamlit (4 Visões + Plotly)"]
-        JOB["daily_job (--dry-run / APScheduler 07:00)"]
-        DISP["ReportDispatcher (SMTP / Telegram)"]
+        JOB["daily_job (--dry-run / Windows Task 07:00)"]
+        DISP["ReportDispatcher (Email SMTP / Telegram)"]
     end
 
     F1 --> P1 --> DB
@@ -65,32 +65,17 @@ flowchart TD
 
 ---
 
-## Revisão Necessária do Usuário
+## Decisões Arquiteturais Consolidadas
 
-> [!WARNING]
-> **Divergência de ambiente local (`Python 3.15.3` vs `Python 3.14.7`)**
-> O arquivo [RULES.md](file:///c:/Users/gwill/Health-OS/RULES.md) especifica **Python 3.14.7**, porém no ambiente Windows atual apenas **Python 3.15.3** (`pip 26.3`) está instalado no `PATH`. Além disso, `uv`, `docker` e `git` não estão disponíveis no `PATH` desta máquina.
->
-> **Impacto:** Pacotes com binários compilados (`pydantic-core`, `pandas`, `pyarrow`/Streamlit) podem não ter *wheels* pré-compilados para Python 3.15 no Windows, o que pode impedir a instalação limpa via `pip`. O ideal é confirmar se devemos trabalhar com Python 3.15.3 (definindo `requires-python = ">=3.14"`) ou se você prefere instalar Python 3.14.7 / `uv` antes da fase de execução.
+> [!NOTE]
+> Todas as decisões abaixo foram definidas em conjunto com o usuário e já estão implementadas e validadas no repositório.
 
-> [!IMPORTANT]
-> **Decisões de Arquitetura Adotadas no Plano**
-> 1. **Banco padrão local = SQLite, produção/Linux = PostgreSQL:** Como Docker não está instalado localmente, o `DATABASE_URL` padrão será `sqlite:///./data/health_os.db`, com `docker-compose.yml` completo pronto para PostgreSQL 16 + Streamlit + Scheduler. Os upserts usarão camada de repositório compatível com ambos os dialetos (`sqlite.insert().on_conflict_do_update` e `postgresql.insert().on_conflict_do_update`).
-> 2. **Modelo Gemini e Privacidade:** Usaremos o SDK atual `google-genai` (>= 3.8.0) com a `Interactions API` (`client.interactions.create`), modelo padrão configurável `gemini-helium` (rápido e econômico; modelos legados 1.5/2.0/2.5 não serão usados), saída estruturada via `response_format={"type": "text", "mime_type": "application/json", "schema": ...}` e `store=False` para evitar retenção dos dados de saúde nos servidores da API.
-> 3. **Tabela adicional de auditoria de ingestão (`ingestion_runs`):** Para atender ao RF05 (aba "Upload & Logs") e ao Critério de Aceite #2 (log estruturado de erros de colunas ausentes/datas divergentes sem quebrar o pipeline), adicionaremos uma tabela `ingestion_runs` ao esquema base.
-> 4. **Reorganização dos arquivos `.md` existentes:** O `spec.md` define `.agents/rules/` e `specs/health-os-mvp/`. No plano abaixo, propomos copiar/mover [RULES.md](file:///c:/Users/gwill/Health-OS/RULES.md) para `.agents/rules/health-os.md` (ou manter ambos sincronizados) e [spec.md](file:///c:/Users/gwill/Health-OS/spec.md) para `specs/health-os-mvp/spec.md`.
-
----
-
-## Perguntas em Aberto
-
-> [!IMPORTANT]
-> Antes de iniciarmos a implementação, confirme suas preferências sobre os 4 pontos abaixo:
->
-> 1. **Ambiente Python:** Devemos testar a instalação das dependências no **Python 3.15.3** já instalado nesta máquina, ou você prefere instalar o **Python 3.14.7** (conforme `RULES.md`) antes de executarmos o plano?
-> 2. **Arquivos de amostra reais:** Você já possui algum arquivo CSV/JSON real exportado do Health Connect, Haylou ou balança Chrome Technology para calibrarmos os nomes exatos de colunas nos parsers, ou devemos construir os parsers com detecção flexível + datasets sintéticos realistas (e fácil extensão via mapeamento de aliases)?
-> 3. **Canal principal de relatório diário:** Deseja priorizar **E-mail (SMTP/Gmail)**, **Telegram Bot**, ou já deixarmos **ambos** implementados e selecionáveis via `.env`?
-> 4. **Arquivos na raiz (`RULES.md` e `spec.md`):** Prefere **mover** os dois arquivos para `.agents/rules/` e `specs/health-os-mvp/` (seguindo a árvore do `spec.md`) ou **mantê-los** também na raiz?
+1. **Runtime Python 3.14.7:** Instalado localmente via Python Install Manager (`py install 3.14.7`) com ambiente virtual isolado `.venv` e `tzdata` para suporte a `ZoneInfo("America/Sao_Paulo")` no Windows 10.
+2. **Banco de Dados Local-First (SQLite → PostgreSQL):** `DATABASE_URL` padrão configurado para `sqlite:///./data/health_os.db` (sem exigir Docker no Windows 10), mantendo SQLAlchemy 2.0 + Alembic + `psycopg` v3 e camada de repositório com upserts nativos compatíveis com ambos os dialetos (`COALESCE` e `MAX` por coluna) para futura migração ao PostgreSQL sem alteração de código.
+3. **Pastas Dinâmicas via `.env` (`INBOX_DIR` e `PROCESSED_DIR`):** Sem caminhos fixos no código; leitura via `pathlib.Path` compatível com caminhos do Google Drive no Windows 10 (espaços e acentos, ex.: `G:\Meu Drive\Health Sync`), com varredura recursiva das subpastas do **Health Sync** (`Peso`, `Passos`, `Energia queimada`, `Dormir`, `Atividades`), suporte a datas com ponto (`YYYY.MM.DD HH:MM:SS`), bioimpedância zerada normalizada para `None`, movimentação segura de arquivos processados para `PROCESSED_DIR` e exclusão automática de `.fit`/`.tcx`.
+4. **Camada de IA com Privacidade:** SDK oficial `google-genai` (>= 3.8.0) via `Interactions API` (`client.interactions.create`), modelo padrão `gemini-helium`, saída estruturada via `response_format` JSON Schema derivado de Pydantic v2 e `store=False` para evitar retenção dos dados de saúde nos servidores da API.
+5. **Canal de Entrega e Agendamento no Windows 10:** Canal principal configurado para **E-mail (SMTP STARTTLS)**, com CLI de diagnóstico (`python -m src.reporting.check_setup --live --send-test-email`), CLI interativo OAuth 2.0 read-only (`python -m src.ingestion.google.auth`) e script PowerShell (`scripts/install_windows_task.ps1`) registrando o job diário às `07:00` no Agendador de Tarefas do Windows.
+6. **Auditoria e Organização de Documentação:** Tabela `ingestion_runs` adicionada para auditoria estruturada de ingestões na aba **Upload & Logs**; regras consolidadas em `.agents/rules/health-os.md` e especificações em `specs/health-os-mvp/`.
 
 ---
 
@@ -165,7 +150,7 @@ Modelos Pydantic v2 normalizados de entrada (`BodyMetricRecord`, `ActivityLogRec
 - `src/ingestion/parsers/haylou.py`: Parser CSV/JSON para smartwatch Haylou (passos, calorias ativas, FC média, treinos, sono total e sono profundo).
 - `src/ingestion/parsers/health_connect.py`: Parser JSON/CSV para exportações do Health Connect (suportando registros heterogêneos por `recordType` / `metric_type`, mapeando para `body_metrics`, `activity_logs` e `sleep_logs`).
 - `src/ingestion/detector.py`: Identifica automaticamente a fonte (`health_connect`, `haylou`, `chrome_scale`) pelo conteúdo (chaves JSON ou cabeçalhos CSV) com fallback configurável.
-- `src/ingestion/pipeline.py`: `IngestionService` que lê arquivos de `data/inbox/` ou bytes enviados pelo Streamlit, trata colunas ausentes e linhas malformadas sem interromper o lote, persiste via `HealthRepository` e registra o resultado em `ingestion_runs`.
+- `src/ingestion/pipeline.py`: `IngestionService` que lê arquivos recursivamente de `INBOX_DIR` (definido no `.env` via `pathlib.Path`) ou bytes enviados pelo Streamlit, trata colunas ausentes e linhas malformadas sem interromper o lote, persiste via `HealthRepository`, move arquivos processados para `PROCESSED_DIR` preservando subpastas e registra o resultado em `ingestion_runs`.
 
 #### [NEW] Conectores Google Isolados (`src/ingestion/google/`)
 Seguindo `RULES.md` ("isolados atrás de interfaces/serviços testáveis com mocks"):
@@ -286,7 +271,7 @@ python -m src.reporting.daily_job --dry-run
 ```
 Opções: `--dry-run`, `--date YYYY-MM-DD`, `--skip-google`, `--use-mock-ai`.
 Fluxo idempotente ponta a ponta:
-1. Varre `data/inbox/` e ingere novos arquivos.
+1. Varre `INBOX_DIR` recursivamente (excluindo `PROCESSED_DIR`) e ingere novos arquivos CSV/JSON.
 2. Sincroniza Google Calendar e Tasks (ou ignora/usa mock se configurado).
 3. Executa ETL determinístico (`outliers` + `metrics`) e gera `DailyMetricsSnapshot`.
 4. Chama `AIAnalyzerProtocol` e obtém `DailyAIAnalysis`.
