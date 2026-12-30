@@ -1,0 +1,40 @@
+# Environments & Secrets (RNF02 / RULES.md)
+.env
+.env.*
+!.env.example
+token.json
+credentials.json
+*secret*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Local databases & runtime data
+*.db
+*.sqlite
+*.sqlite3
+data/inbox/*
+!data/inbox/.gitkeep
+data/processed/
+logs/
+*.log
+
+# OS / IDE / Personal loose media
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+WhatsApp Image*

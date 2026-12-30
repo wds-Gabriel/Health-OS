@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consolidado Técnico — Personal Health OS (MVP)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --code-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      font-size: 14.5px;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 40px 48px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.05);
+    }
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      font-weight: 700;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .meta-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .meta-card .label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .meta-card .value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    h2 {
+      font-size: 18px;
+      color: var(--ink);
+      margin: 30px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 15px;
+      color: var(--accent);
+      margin: 18px 0 8px;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin: 12px 0 18px;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+    .arch-box {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+    }
+    .arch-box strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 14px 0 18px;
+      font-size: 13.5px;
+    }
+    .print-bar {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+    .print-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .print-btn:hover { opacity: 0.9; }
+    footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { background: #fff; padding: 0; font-size: 11.5pt; }
+      .page { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+      .print-bar { display: none; }
+      tr, .arch-box, .callout, pre { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="print-bar">
+      <button class="print-btn" onclick="window.print()">Exportar / Salvar como PDF (Ctrl+P)</button>
+    </div>
+
+    <header>
+      <div>
+        <h1>Personal Health OS — Consolidado Técnico (MVP)</h1>
+        <p class="subtitle">Arquitetura local-first de inteligência biométrica, rotina e agenda • Windows 10</p>
+      </div>
+      <span class="badge">MVP Validado • 23/23 Testes OK</span>
+    </header>
+
+    <div class="meta-grid">
+      <div class="meta-card">
+        <div class="label">Runtime</div>
+        <div class="value">Python 3.14.7</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Banco Padrão</div>
+        <div class="value">SQLite → Postgres</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Modelo IA</div>
+        <div class="value">gemini-helium</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Agendamento</div>
+        <div class="value">Diário às 07:00</div>
+      </div>
+    </div>
+
+    <h2>1. Visão Executiva e Princípios de Engenharia</h2>
+    <p>
+      O <strong>Personal Health OS</strong> consolida dados biométricos e de atividade física exportados pelo app
+      <strong>Health Sync</strong> (Android → Google Drive, integrando Health Connect e Google Fit) com compromissos do
+      <strong>Google Calendar</strong> e tarefas do <strong>Google Tasks</strong>, oferecendo um dashboard interativo em
+      <strong>Streamlit</strong> e disparo automático diário de relatórios por <strong>E-mail (SMTP)</strong>.
+    </p>
+    <ul>
+      <li><strong>Separação Matemática vs. IA (RNF01):</strong> 100% das médias móveis de 7 dias, detecção de outliers, aderência semanal, janelas livres e taxas de conclusão são calculadas em Python/<code>pandas</code>/SQL; o LLM recebe exclusivamente o snapshot JSON validado (<code>DailyMetricsSnapshot</code>).</li>
+      <li><strong>Idempotência Estrita (RNF03):</strong> toda persistência utiliza <code>UPSERT</code> nativo com chaves únicas compostas, permitindo reprocessar arquivos e reexecutar o pipeline diário sem duplicação.</li>
+      <li><strong>Conectores Isolados:</strong> Google Calendar, Google Tasks, Gemini API e Email SMTP estão desacoplados atrás de interfaces (<code>typing.Protocol</code>) testáveis com mocks.</li>
+      <li><strong>Privacidade Local-First (RNF02):</strong> credenciais residem somente em <code>.env</code>, <code>credentials.json</code> e <code>token.json</code> (todos no <code>.gitignore</code>), segredos usam <code>SecretStr</code> com redação automática em logs JSON, e as chamadas à Gemini API utilizam <code>store=False</code>.</li>
+    </ul>
+
+    <h2>2. Arquitetura em Camadas</h2>
+    <div class="arch-flow">
+      <div class="arch-box">
+        <strong>1. Ingestão</strong>
+        Scanner recursivo em <code>INBOX_DIR</code> (Google Drive), detecção de fonte, parsers CSV/JSON resilientes e conectores OAuth 2.0 read-only.
+      </div>
+      <div class="arch-box">
+        <strong>2. Persistência</strong>
+        SQLAlchemy 2.0 + Alembic sobre SQLite (pronto para PostgreSQL). Upserts com <code>COALESCE</code> e <code>MAX</code> + auditoria em <code>ingestion_runs</code>.
+      </div>
+      <div class="arch-box">
+        <strong>3. ETL (pandas)</strong>
+        Outliers de balança (&gt;2,5% em &lt;24h), médias móveis 7d, aderência semanal, merge de reuniões sobrepostas e extração de janelas livres.
+      </div>
+      <div class="arch-box">
+        <strong>4. Camada IA</strong>
+        SDK <code>google-genai</code> (Interactions API) com <code>gemini-helium</code>, <code>store=False</code> e JSON Schema derivado de Pydantic v2.
+      </div>
+      <div class="arch-box">
+        <strong>5. Entrega</strong>
+        Dashboard Streamlit + Plotly (4 abas), relatório HTML/Markdown por e-mail SMTP e tarefa agendada às 07:00 no Windows 10.
+      </div>
+    </div>
+
+    <h2>3. Tecnologias Utilizadas e Papel de Cada Componente</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">Tecnologia</th>
+          <th style="width: 18%;">Camada</th>
+          <th>Como foi aplicada no Personal Health OS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Python 3.14.7</strong> + <code>.venv</code> + <code>tzdata</code></td>
+          <td>Runtime</td>
+          <td>Instalado via Python Install Manager (<code>py install 3.14.7</code>) em ambiente isolado. <code>tzdata</code> garante suporte nativo a <code>ZoneInfo("America/Sao_Paulo")</code> no Windows 10.</td>
+        </tr>
+        <tr>
+          <td><strong>Pydantic v2</strong> &amp; <code>pydantic-settings</code></td>
+          <td>Configuração &amp; Contratos</td>
+          <td>Carrega <code>.env</code> com <code>SecretStr</code>, normaliza caminhos Windows/Google Drive com espaços e acentos via <code>pathlib.Path</code> e valida todos os schemas de ingestão, ETL (<code>DailyMetricsSnapshot</code>) e IA (<code>DailyAIAnalysis</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>SQLAlchemy 2.0</strong> + <strong>Alembic</strong> + <strong>SQLite</strong> / <strong>psycopg v3</strong></td>
+          <td>Persistência</td>
+          <td>7 tabelas tipadas com chaves únicas explícitas e migração versionada (<code>0001_initial_schema.py</code>). <code>HealthRepository</code> detecta o dialeto (<code>sqlite</code> ou <code>postgresql</code>) e executa upserts com <code>COALESCE</code> (mesclando arquivos separados de <code>Passos</code> e <code>Energia queimada</code>) e <code>MAX</code> (protegendo totais diários contra sobrescrita por resumos parciais).</td>
+        </tr>
+        <tr>
+          <td><strong>Parsers Health Sync / Health Connect</strong> (<code>csv</code>, <code>json</code>, <code>pathlib</code>, <code>shutil</code>, <code>hashlib</code>)</td>
+          <td>Ingestão</td>
+          <td>Varre subpastas (<code>Peso</code>, <code>Passos</code>, <code>Energia queimada</code>, <code>Dormir</code>, <code>Atividades</code>), ignora <code>.fit</code>/<code>.tcx</code> e exclui <code>PROCESSED_DIR</code>. Suporta datas com ponto (<code>YYYY.MM.DD HH:MM:SS</code>), converte bioimpedância zerada (<code>0.0</code>) para <code>None</code>, converte duração de sono/treinos de segundos para minutos e move arquivos processados sem colisão de nomes.</td>
+        </tr>
+        <tr>
+          <td><strong>pandas</strong></td>
+          <td>ETL Determinístico</td>
+          <td>Calcula médias móveis de 7 dias e deltas de peso (excluindo outliers), % gordura, passos e sono, além de montar os DataFrames de séries temporais para o dashboard.</td>
+        </tr>
+        <tr>
+          <td><strong>Google GenAI SDK</strong> (<code>google-genai 3.12.0</code>)</td>
+          <td>Camada de IA</td>
+          <td>Usa a <code>Interactions API</code> (<code>client.interactions.create</code>) com <code>gemini-helium</code>, <code>store=False</code> e <code>response_format</code> JSON Schema estrito, classificando o dia em <code>otimo</code>, <code>estavel</code>, <code>sobrecarga</code> ou <code>recuperacao_baixa</code> com correlações e até 3 ações práticas. Inclui fallback determinístico offline para testes.</td>
+        </tr>
+        <tr>
+          <td><strong>Google Calendar &amp; Tasks APIs</strong> (OAuth 2.0 RO)</td>
+          <td>Produtividade</td>
+          <td>Autenticação Desktop read-only via CLI <code>python -m src.ingestion.google.auth</code> (<code>token.json</code> local). Sincroniza eventos de D-1 até D+3, calcula horas ocupadas sem dupla contagem em sobreposições, extrai janelas livres (&ge;45 min) e contabiliza tarefas concluídas vs. pendentes.</td>
+        </tr>
+        <tr>
+          <td><strong>Streamlit</strong> + <strong>Plotly</strong></td>
+          <td>Dashboard Web</td>
+          <td>Aplicação local (<code>http://localhost:8501</code>) com 4 abas: <em>Resumo do Dia</em> (KPIs vs. 7d + síntese IA), <em>Evolução Corporal e Atividade</em> (gráficos interativos Plotly com outliers destacados), <em>Agenda &amp; Produtividade</em> e <em>Upload &amp; Logs</em> (monitoramento de <code>INBOX_DIR</code>, upload manual, notas diárias e auditoria). Suporta deep-link <code>?date=YYYY-MM-DD</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>SMTP</strong> (<code>smtplib</code> / <code>EmailMessage</code>) + <strong>Windows Task Scheduler</strong> + <strong>APScheduler</strong></td>
+          <td>Relatórios &amp; Automação</td>
+          <td>Envia relatório multipart (Markdown + HTML responsivo com link direto para o dashboard) via STARTTLS (<code>smtp.gmail.com:587</code>). Tarefa nativa <code>PersonalHealthOS_DailyReport</code> registrada no Windows 10 às <code>07:00</code> via <code>scripts/install_windows_task.ps1</code>, com <code>Dockerfile</code> e <code>docker-compose.yml</code> prontos para Linux/PostgreSQL.</td>
+        </tr>
+        <tr>
+          <td><strong>pytest</strong>, <code>AppTest</code>, <strong>mypy</strong>, <strong>ruff</strong></td>
+          <td>Qualidade</td>
+          <td>23 testes automatizados cobrindo parsers reais/malformados, idempotência, ETL, schema IA com mock, <code>daily_job --dry-run</code>, SMTP, <code>check_setup</code> e boot real do Streamlit. Tipagem estática (46 arquivos) e lint 100% zerados.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Modelo de Dados (Esquema Relacional Idempotente)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tabela</th>
+          <th>Chave Única</th>
+          <th>Função no Sistema</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>body_metrics</code></td>
+          <td><code>(source, recorded_at)</code></td>
+          <td>Peso, % gordura, massa muscular, IMC e flag <code>is_outlier</code> (balança / Health Connect).</td>
+        </tr>
+        <tr>
+          <td><code>activity_logs</code></td>
+          <td><code>(source, date, workout_type)</code></td>
+          <td>Resumo diário (passos, calorias ativas, FC média) e sessões de treino (<code>cycling</code>, <code>walking</code>, etc.).</td>
+        </tr>
+        <tr>
+          <td><code>sleep_logs</code></td>
+          <td><code>(source, sleep_start)</code></td>
+          <td>Sessões de sono total e profundo, deduplicando exportações duplicadas Google Fit / Health Connect.</td>
+        </tr>
+        <tr>
+          <td><code>calendar_tasks_daily</code></td>
+          <td><code>date</code> (PK)</td>
+          <td>Reuniões, minutos ocupados, <code>free_slots_json</code> e tarefas concluídas/pendentes (D-1..D+3).</td>
+        </tr>
+        <tr>
+          <td><code>daily_notes</code></td>
+          <td><code>date</code> (PK)</td>
+          <td>Notas subjetivas inseridas no dashboard: energia (1–5), dor/fadiga (0–10) e observações livres.</td>
+        </tr>
+        <tr>
+          <td><code>daily_reports</code></td>
+          <td><code>report_date</code></td>
+          <td>Histórico de snapshots determinísticos, classificações IA, síntese Markdown e timestamp <code>sent_at</code>.</td>
+        </tr>
+        <tr>
+          <td><code>ingestion_runs</code></td>
+          <td>Auditoria (<code>file_hash</code>)</td>
+          <td>Rastreabilidade estruturada de cada CSV/JSON ingerido, contadores e erros de parsing.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Validação Real Executada</h2>
+    <div class="callout">
+      <strong>Todas as 4 integrações foram validadas ao vivo:</strong> leitura de <strong>24 CSVs reais</strong> em
+      <code>G:\Meu Drive\Health Sync</code> com 0 erros, sincronização OAuth 2.0 real do Google Calendar e Google Tasks,
+      geração de relatório estruturado via <strong>Gemini (<code>gemini-helium</code>)</strong>, entrega real de e-mail
+      de teste via <code>smtp.gmail.com:587</code> e agendamento diário ativo às <code>07:00</code> no Windows 10.
+    </div>
+
+    <h2>6. Comandos Operacionais do Dia a Dia</h2>
+    <pre><code># Iniciar o dashboard interativo (http://localhost:8501)
+.\.venv\Scripts\streamlit.exe run src/app/main.py
+
+# Validar todas as integrações ao vivo (Inbox, Gemini, Google Calendar/Tasks e SMTP)
+.\.venv\Scripts\python.exe -m src.reporting.check_setup --live
+
+# Executar o pipeline em modo simulação (não envia e-mail nem move arquivos)
+.\.venv\Scripts\python.exe -m src.reporting.daily_job --dry-run
+
+# Executar o pipeline completo (ingere, move para PROCESSED_DIR, gera análise e envia e-mail)
+.\.venv\Scripts\python.exe -m src.reporting.daily_job
+
+# Executar a suíte completa de testes automatizados
+.\.venv\Scripts\pytest.exe -v</code></pre>
+
+    <h3>Migração Futura para PostgreSQL (Zero Mudança de Código)</h3>
+    <p>
+      Quando quiser migrar do SQLite para o PostgreSQL, basta criar o banco <code>health_os</code>, alterar
+      <code>DATABASE_URL=postgresql+psycopg://postgres:SENHA@localhost:5432/health_os</code> no <code>.env</code> e
+      executar <code>.\.venv\Scripts\alembic.exe upgrade head</code>.
+    </p>
+
+    <footer>
+      <span>Personal Health OS • Documentação Consolidada do MVP</span>
+      <span>Gerado em 30/12/2026 • Python 3.14.7</span>
+    </footer>
+  </div>
+</body>
+</html>
